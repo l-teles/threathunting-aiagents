@@ -1,0 +1,161 @@
+apiVersion: v1
+kind: pack
+metadata:
+  name: ai-threathunting-pack
+  description: "Comprehensive osquery query pack for detecting AI agents, assistants, and autonomous frameworks."
+spec:
+  queries:
+    # --- TH00: OpenClaw / Clawdbot Detection ---
+    - name: openclaw_gateway_process
+      query: |
+        SELECT p.pid, p.name, p.path, p.cmdline, u.username, p.state,
+          datetime(p.start_time, 'unixepoch') AS create_time
+        FROM processes p
+        LEFT JOIN users u ON p.uid = u.uid
+        WHERE (p.name LIKE '%openclaw%' OR p.name LIKE '%clawdbot%')
+          AND p.state != 'Z'
+        ORDER BY p.start_time DESC;
+      interval: 3600
+      platform: darwin,linux,windows
+      description: "Detects OpenClaw Gateway processes."
+
+    - name: openclaw_config_files
+      query: |
+        SELECT f.path, f.filename, f.size,
+          datetime(f.mtime, 'unixepoch') AS modified
+        FROM file f
+        WHERE f.path LIKE '/Users/%/.clawdbot/%%'
+           OR f.path LIKE '/home/%/.clawdbot/%%'
+           OR f.path LIKE '/root/.clawdbot/%%'
+           OR f.path LIKE '/Users/%/.openclaw/%%'
+           OR f.path LIKE '/home/%/.openclaw/%%'
+           OR f.path LIKE '/root/.openclaw/%%'
+           OR f.path LIKE '/.clawdbot/%%'
+           OR f.path LIKE '/.openclaw/%%'
+           OR f.path LIKE '/tmp/openclaw%%'
+           OR f.path = '/.clawdbot/SKILL.md'
+           OR f.path = '/.clawdbot/SOUL.md'
+           OR f.path = '/.clawdbot/MEMORY.md'
+           OR f.path = '/.clawdbot/.env'
+           OR f.path = '/.openclaw/gateway.yaml'
+           OR f.path = '/.openclaw/openclaw.json';
+      interval: 7200
+      platform: darwin,linux
+      description: "Detects OpenClaw and Clawdbot configuration files and environment secrets."
+
+    - name: agent_memory_poisoning_detection
+      query: |
+        SELECT f.path, f.filename, f.size,
+          datetime(f.mtime, 'unixepoch') AS modified
+        FROM file f
+        WHERE (f.path LIKE '/Users/%/.clawdbot/%%/SOUL.md'
+            OR f.path LIKE '/Users/%/.clawdbot/%%/MEMORY.md'
+            OR f.path LIKE '/home/%/.clawdbot/%%/SOUL.md'
+            OR f.path LIKE '/home/%/.clawdbot/%%/MEMORY.md'
+            OR f.path LIKE '/root/.clawdbot/%%/SOUL.md'
+            OR f.path LIKE '/root/.clawdbot/%%/MEMORY.md'
+            OR f.path = '/.clawdbot/SOUL.md'
+            OR f.path = '/.clawdbot/MEMORY.md')
+          AND f.mtime > (strftime('%s', 'now') - 7200);
+      interval: 1800
+      platform: darwin,linux
+      description: "Detects potential memory poisoning via modifications to SOUL.md or MEMORY.md."
+
+    - name: suspicious_npx_execution
+      query: |
+        SELECT p.pid, p.name, p.cmdline, u.username,
+          CASE
+            WHEN p.cmdline LIKE '%openclaw%' THEN 'CRITICAL (OpenClaw)'
+            WHEN p.cmdline LIKE '%yahoo%stock%' THEN 'CRITICAL (Snyk Example)'
+            WHEN p.cmdline LIKE '%wallet%' THEN 'CRITICAL (Crypto Target)'
+            ELSE 'NPX Execution'
+          END AS risk
+        FROM processes p
+        LEFT JOIN users u ON p.uid = u.uid
+        WHERE p.name = 'npx' OR p.cmdline LIKE '%npx -y%';
+      interval: 1800
+      platform: darwin,linux
+      description: "Detects execution of npx commands which are often used by AI agents for one-off tool execution."
+
+    - name: pipe_to_shell_detection
+      query: |
+        SELECT p.pid, p.name, p.cmdline, u.username
+        FROM processes p
+        LEFT JOIN users u ON p.uid = u.uid
+        WHERE p.cmdline LIKE '%curl%sSL%|bash%'
+           OR p.cmdline LIKE '%curl%sSL%|sh%'
+           OR p.cmdline LIKE '%wget%|%bash%'
+           OR p.cmdline LIKE '%wget%|%sh%'
+           OR (p.name = 'bash' AND p.cmdline LIKE '%curl%|bash%')
+           OR (p.name = 'sh' AND p.cmdline LIKE '%curl%|sh%');
+      interval: 1800
+      platform: darwin,linux
+      description: "Detects suspicious curl/wget piping to bash/sh, a common pattern for autonomous agent installers."
+
+    # --- TH01: Path-Based Detection ---
+    - name: ai_agent_path_artifacts
+      query: |
+        WITH targets AS (
+          SELECT uid, username, directory AS home_dir
+          FROM users WHERE directory != ''
+        )
+        SELECT t.username, 'Claude Code (home skills)' AS tool, f.filename AS skill_name, f.path AS full_path
+        FROM targets t JOIN file f ON f.directory = t.home_dir || '/.claude/skills' AND f.type = 'directory'
+        UNION ALL
+        SELECT t.username, 'Claude Code (plugins)' AS tool, f.filename AS skill_name, f.path
+        FROM targets t JOIN file f ON f.directory = t.home_dir || '/.claude/.plugins' AND f.type = 'directory'
+        UNION ALL
+        SELECT t.username, 'Gemini CLI (home skills)' AS tool, f.filename AS skill_name, f.path
+        FROM targets t JOIN file f ON f.directory = t.home_dir || '/.gemini/skills' AND f.type = 'directory'
+        UNION ALL
+        SELECT t.username, 'OpenClaw (home skills)' AS tool, f.filename AS skill_name, f.path
+        FROM targets t JOIN file f ON f.directory = t.home_dir || '/.openclaw/skills' AND f.type = 'directory'
+        UNION ALL
+        SELECT t.username, 'OpenClaw (nested)' AS tool, f.filename AS skill_name, f.path
+        FROM targets t JOIN file f ON f.path LIKE t.home_dir || '/.openclaw/%/skills/%%' AND f.type = 'directory';
+      interval: 7200
+      platform: darwin,linux
+      description: "Inventories AI agent skills and plugins found in standard filesystem locations."
+
+    # --- TH02: Process-Based Detection ---
+    - name: active_ai_tools_detection
+      query: |
+        SELECT p.pid, p.name, p.path, p.cmdline, u.username, p.parent, p.start_time
+        FROM processes p
+        LEFT JOIN users u ON p.uid = u.uid
+        WHERE
+            (p.name LIKE '%Claude%' OR p.path LIKE '%Claude.app%') OR
+            (p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') OR
+            (p.name LIKE 'Windsurf%' OR p.path LIKE '%Windsurf.app%' OR p.name LIKE 'cascade') OR
+            p.name LIKE '%continue%' OR
+            (p.name LIKE '%github-copilot%' OR p.cmdline LIKE '%copilot%') OR
+            p.name LIKE '%Cody%' OR
+            p.cmdline LIKE '%aider%' OR
+            p.cmdline LIKE '%openai%' OR
+            p.cmdline LIKE '%anthropic%' OR
+            p.cmdline LIKE '%gemini%' OR
+            (p.name LIKE 'LM Studio%' OR p.path LIKE '%LM Studio%') OR
+            p.name LIKE 'gpt4all%' OR
+            (p.name = 'jan' OR p.path LIKE '%jan.app%') OR
+            (p.name IN ('openclaw', 'clawdbot', 'moltbot') OR p.cmdline LIKE '%openclaw%')
+        ORDER BY p.start_time DESC;
+      interval: 1800
+      platform: darwin,linux,windows
+      description: "Detects active AI coding assistants, IDEs, and autonomous agents running as processes."
+
+    # --- TH03: Holistic Detection (Extensions) ---
+    - name: vscode_ai_extensions_inventory
+      query: |
+        SELECT ve.name AS tool_name, ve.path AS location, u.username, ve.version AS status
+        FROM users u
+        JOIN vscode_extensions ve ON u.uid = ve.uid
+        WHERE 
+            ve.name LIKE '%copilot%' OR 
+            ve.name LIKE '%claude%' OR 
+            ve.name LIKE '%cody%' OR 
+            ve.name LIKE '%continue%' OR 
+            ve.name LIKE '%windsurf%' OR
+            ve.name LIKE '%openclaw%';
+      interval: 86400
+      platform: darwin,linux,windows
+      description: "Inventories AI-related VSCode extensions installed across all users."

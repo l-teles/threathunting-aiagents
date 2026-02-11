@@ -1,23 +1,23 @@
 # 🕵️‍♂️ threathunting-aiagents
 
-> **Professional osquery hunts for the age of Autonomous Agents and AI Assistants.**
+> **Building visibility for the age of Autonomous Agents and AI Assistants.**
 
 [![osquery](https://img.shields.io/badge/osquery-4.6.0%2B-blue.svg)](https://osquery.io)
 [![Fleet](https://img.shields.io/badge/fleet-compatible-brightgreen.svg)](https://fleetdm.com)
 [![License](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
 
-## 🎯 Overview
+## 👋 Welcome!
 
-As AI agents (like Claude Code, Gemini CLI, and OpenClaw) become integral to the modern developer workflow, they introduce a new attack surface. **threathunting-aiagents** provides a collection of production-ready osquery SQL hunts designed to detect, inventory, and audit AI presence across your fleet.
+As AI tools like **Claude Code**, **Gemini CLI**, and **OpenClaw** become a daily part of our dev workflows, they bring some exciting—and sometimes unpredictable—security challenges. 
 
-Whether you are monitoring for "Shadow AI" usage, auditing autonomous agent permissions, or hunting for memory poisoning in agentic frameworks, these queries provide the visibility required for modern SecOps.
+This repo isn't just about "locking things down." It's about giving security researchers and SecOps teams the tools they need to understand what's actually happening under the hood when AI agents start interacting with our systems. Whether you're hunting for "Shadow AI" or auditing the permissions of a new autonomous agent, we've got your back.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
-### The "One-Shot" Query Pack (Fleet/fleetctl)
-If you use [Fleet](https://fleetdm.com), you can deploy the entire suite in seconds:
+### The "One-Shot" Query Collection (for Fleet users)
+If you're running [Fleet](https://fleetdm.com), you can get up and running in seconds. This file includes all 14 of our refined hunts:
 
 ```bash
 fleetctl apply -f fleet/ai-threathunting-pack.yaml
@@ -25,41 +25,42 @@ fleetctl apply -f fleet/ai-threathunting-pack.yaml
 
 ---
 
-## 🔍 Detailed Hunt Directory
+## 🔍 What's in the Box?
 
-| ID | Hunt Name | Vector | Description |
+We've organized our hunts into categories so you can pick the right tool for the job.
+
+| ID | Hunt Name | Focus | What it finds |
 |:---|:---|:---|:---|
-| **TH00** | [OpenClaw Containment](hunts/TH00-hunt_openClaw.sql) | Hybrid | High-fidelity detection for OpenClaw/Clawdbot C2 and memory poisoning. |
-| **TH01** | [Path Architectures](hunts/TH01-pathbased.sql) | Filesystem | Scans for dormant/installed agent skills, plugins, and config artifacts. |
-| **TH02** | [Runtime Activity](hunts/TH02-processbased.sql) | Process | Detects active AI IDEs (Cursor, Windsurf) and CLI agents in real-time. |
-| **TH03** | [Holistic Inventory](hunts/TH03-wholistic.sql) | Extension | Unified view of IDE extensions and running AI processes. |
+| **TH00** | [OpenClaw Containment](hunts/TH00-hunt_openClaw.sql) | **Deep Audit** | High-fidelity detection for OpenClaw/Clawdbot behaviors. |
+| **TH01** | [Path Architectures](hunts/TH01-pathbased.sql) | **Artifacts** | Scans for dormant agent skills, plugins, and hidden configs. |
+| **TH02** | [Runtime Activity](hunts/TH02-processbased.sql) | **Live Info** | Sees active AI IDEs (Cursor, Windsurf) while they're running. |
+| **TH03** | [Holistic Inventory](hunts/TH03-wholistic.sql) | **Unified** | A 360° view of IDE extensions and running processes. |
 
 ---
 
-## 🛠️ Key Detections
+## 🛠️ Highlights
 
-### 🧬 Autonomous Agent "Souls" & "Memories"
-Detects modifications to `.clawdbot/SOUL.md` or `.openclaw/MEMORY.md` which may indicate an agent has been "poisoned" or re-programmed by an external actor.
+### 🧬 Agent "Souls" & "Memories"
+One of our favorite detections! It flags modifications to files like `.clawdbot/SOUL.md` or `.openclaw/MEMORY.md`. These files define an agent's behavior; if they change unexpectedly, it could mean an agent is being re-programmed or "poisoned."
 
-### 🔌 Modular Skill Injection
-Scans for unauthorized skills and plugins in nested agent directories (~/.openclaw/agent_id/skills) that could be used for persistence or data exfiltration.
-
-### 💻 Shadow AI IDEs
-Identifies the use of non-standard, AI-powered IDEs and their background helper processes which may bypass traditional DLP controls.
+### 🔌 Modular Skill Discovery
+AI agents are modular. These queries hunt for unauthorized "skills" tucked away in nested directories that might be used for persistence or stealthy data exfiltration.
 
 ---
 
-## 📜 Professional Standard
+## ❤️ Why we built this
 
-All queries in this repository follow the **Snyk Enhanced** detection patterns and are structured for:
-- **Low Performance Impact**: Optimized JOINS and filtered sub-queries.
-- **Cross-Platform Support**: Works across macOS, Linux, and Windows where applicable.
-- **Zero-Trust Readiness**: Designed to audit both the existence and the *behavior* of AI tools.
+Every hunt here follows the **Snyk Enhanced** detection patterns. We've focused on:
+- **Being Kind to Systems**: Optimized SQL so your endpoints don't sweat.
+- **Versatility**: Built to work across macOS, Linux, and Windows.
+- **Transparency**: Clear comments so you know exactly what each query is looking for.
 
 ---
 
-## ⚖️ License & Disclaimer
+## 📜 Feedback & Usage
 
-MIT License. 
+These hunts are built by and for the community. If you find a new AI agent artifact or have a better way to detect something, please open an issue or pull request!
 
-*Note: These hunts are intended for security professionals. Always test queries in a lab environment before deploying to production endpoints.*
+**MIT License.** 
+
+*Just a friendly reminder: Security tools are powerful. Please test these in your lab/testing environment before rolling them out to your entire fleet.*

@@ -1,0 +1,14 @@
+# AI Threat Hunting Repository - Git Ignore
+
+# Agentic Infrastructure
+.agent/
+.gemini/
+.claude/
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Temp Files
+*.tmp
+*.log

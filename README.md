@@ -20,7 +20,7 @@ Whether you are monitoring for "Shadow AI" usage, auditing autonomous agent perm
 If you use [Fleet](https://fleetdm.com), you can deploy the entire suite in seconds:
 
 ```bash
-fleetctl apply -f ai-threathunting-pack.yaml
+fleetctl apply -f fleet/ai-threathunting-pack.yaml
 ```
 
 ---
@@ -29,10 +29,10 @@ fleetctl apply -f ai-threathunting-pack.yaml
 
 | ID | Hunt Name | Vector | Description |
 |:---|:---|:---|:---|
-| **TH00** | [OpenClaw Containment](TH00-hunt_openClaw.sql) | Hybrid | High-fidelity detection for OpenClaw/Clawdbot C2 and memory poisoning. |
-| **TH01** | [Path Architectures](TH01-pathbased.sql) | Filesystem | Scans for dormant/installed agent skills, plugins, and config artifacts. |
-| **TH02** | [Runtime Activity](TH02-processbased.sql) | Process | Detects active AI IDEs (Cursor, Windsurf) and CLI agents in real-time. |
-| **TH03** | [Holistic Inventory](TH03-wholistic.sql) | Extension | Unified view of IDE extensions and running AI processes. |
+| **TH00** | [OpenClaw Containment](hunts/TH00-hunt_openClaw.sql) | Hybrid | High-fidelity detection for OpenClaw/Clawdbot C2 and memory poisoning. |
+| **TH01** | [Path Architectures](hunts/TH01-pathbased.sql) | Filesystem | Scans for dormant/installed agent skills, plugins, and config artifacts. |
+| **TH02** | [Runtime Activity](hunts/TH02-processbased.sql) | Process | Detects active AI IDEs (Cursor, Windsurf) and CLI agents in real-time. |
+| **TH03** | [Holistic Inventory](hunts/TH03-wholistic.sql) | Extension | Unified view of IDE extensions and running AI processes. |
 
 ---
 

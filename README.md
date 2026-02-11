@@ -16,18 +16,11 @@ Whether you are monitoring for "Shadow AI" usage, auditing autonomous agent perm
 
 ## 🚀 Quick Start
 
-### 1. The "One-Shot" Query Pack (Fleet/fleetctl)
+### The "One-Shot" Query Pack (Fleet/fleetctl)
 If you use [Fleet](https://fleetdm.com), you can deploy the entire suite in seconds:
 
 ```bash
 fleetctl apply -f ai-threathunting-pack.yaml
-```
-
-### 2. Standalone osquery
-Run individual hunts via the osquery shell:
-
-```bash
-osqueryi --extension /path/to/extension --json < TH02-processbased.sql
 ```
 
 ---

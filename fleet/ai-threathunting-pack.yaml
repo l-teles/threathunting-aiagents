@@ -329,7 +329,7 @@ spec:
     LEFT JOIN users u ON p.uid = u.uid
     WHERE
         (p.name LIKE '%Claude%' OR p.path LIKE '%Claude.app%') OR
-        (p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') OR
+        ((p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') AND p.name NOT LIKE '%CursorUIViewService%') OR
         (p.name LIKE 'Windsurf%' OR p.path LIKE '%Windsurf.app%' OR p.name LIKE 'cascade') OR
         p.name LIKE '%continue%' OR
         (p.name LIKE '%github-copilot%' OR p.cmdline LIKE '%copilot%') OR

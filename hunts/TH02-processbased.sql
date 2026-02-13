@@ -60,8 +60,8 @@ WHERE
     -- Claude Desktop
     (p.name LIKE '%Claude%' OR p.path LIKE '%Claude.app%') OR
     
-    -- Cursor (IDEs often spawn helper processes)
-    (p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') OR
+    -- Cursor (IDEs often spawn helper processes). Exclude CursorUIViewService, which is an Apple system service unrelated to Cursor.
+    ((p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') AND p.name NOT LIKE '%CursorUIViewService%') OR
     
     -- Windsurf (Codeium)
     (p.name LIKE 'Windsurf%' OR p.path LIKE '%Windsurf.app%' OR p.name LIKE 'cascade') OR

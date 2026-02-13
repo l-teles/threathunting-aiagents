@@ -16,7 +16,7 @@
  *
  * WHAT IT DETECTS:
  *   Desktop AI Apps:
- *     - Claude Desktop, Cursor, Windsurf (Codeium), LM Studio, Jan.ai, GPT4All
+ *     - Claude Desktop, Cursor, Windsurf (Codeium), LM Studio, Jan.ai, GPT4All, Google Antigravity, Perplexity
  *
  *   CLI/Agent Tools:
  *     - GitHub Copilot, Cody (Sourcegraph), Aider, Continue.dev
@@ -57,6 +57,9 @@ SELECT
 FROM processes p
 LEFT JOIN users u ON p.uid = u.uid
 WHERE
+    -- Google Antigravity
+    (p.name LIKE 'Antigravity%' OR p.path LIKE '%Antigravity.app%') OR
+
     -- Claude Desktop
     (p.name LIKE '%Claude%' OR p.path LIKE '%Claude.app%') OR
     
@@ -97,6 +100,9 @@ WHERE
     (p.name = 'jan' OR p.path LIKE '%jan.app%') OR
     
     -- OpenClaw (formerly Clawdbot/Moltbot)
-    (p.name IN ('openclaw', 'clawdbot', 'moltbot') OR p.cmdline LIKE '%openclaw%')
+    (p.name IN ('openclaw', 'clawdbot', 'moltbot') OR p.cmdline LIKE '%openclaw%') OR
+    
+    -- Perplexity
+    (p.name LIKE 'Perplexity%' OR p.path LIKE '%Perplexity.app%')
 
 ORDER BY p.start_time DESC;

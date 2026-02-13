@@ -328,6 +328,7 @@ spec:
     FROM processes p
     LEFT JOIN users u ON p.uid = u.uid
     WHERE
+        (p.name LIKE 'Antigravity%' OR p.path LIKE '%Antigravity.app%') OR
         (p.name LIKE '%Claude%' OR p.path LIKE '%Claude.app%') OR
         ((p.name LIKE 'Cursor%' OR p.path LIKE '%Cursor.app%') AND p.name NOT LIKE '%CursorUIViewService%') OR
         (p.name LIKE 'Windsurf%' OR p.path LIKE '%Windsurf.app%' OR p.name LIKE 'cascade') OR
@@ -341,7 +342,8 @@ spec:
         (p.name LIKE 'LM Studio%' OR p.path LIKE '%LM Studio%') OR
         p.name LIKE 'gpt4all%' OR
         (p.name = 'jan' OR p.path LIKE '%jan.app%') OR
-        (p.name IN ('openclaw', 'clawdbot', 'moltbot') OR p.cmdline LIKE '%openclaw%')
+        (p.name IN ('openclaw', 'clawdbot', 'moltbot') OR p.cmdline LIKE '%openclaw%') OR
+        (p.name LIKE 'Perplexity%' OR p.path LIKE '%Perplexity.app%')
     ORDER BY p.start_time DESC;
   team: ""
 ---
